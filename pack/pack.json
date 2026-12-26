@@ -1,0 +1,25 @@
+{
+  "id": "muzo_pool_personal",
+  "name": "Muzo Pool (Personal)",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "description": "True lossless FLAC & AAC streaming via your personal Muzo Pool Cloudflare Worker with 8-key pool rotation, 4-mirror CDN failover, and Selective KV replay caching.",
+  "author": "ShiroOni30",
+  "sourceUrl": "https://github.com/ShiroOni30/mochy-muzo-pool",
+  "minAppVersion": "9.0.0",
+  "assetsDir": "assets",
+  "icon": "icon.png",
+  "providers": [
+    {
+      "id": "muzo_pool_personal",
+      "name": "Muzo Pool (Personal)",
+      "displayName": "Muzo Pool (Personal)",
+      "description": "Personal 8-key Muzo Pool Worker proxy for lossless FLAC & AAC streaming",
+      "capabilities": ["audio"],
+      "entryClass": "com.shirooni.muzopool.MuzoDataModule",
+      "defaultPriority": 90,
+      "enabledByDefault": true,
+      "websiteUrl": "https://universal-lossless-addon.shirooni-audio.workers.dev"
+    }
+  ]
+}
