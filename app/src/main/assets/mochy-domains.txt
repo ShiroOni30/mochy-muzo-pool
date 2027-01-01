@@ -5,3 +5,5 @@ odd-frog-5512.antig9469.workers.dev
 solitary-sunset-f70c.beifweuhdinwocejwmecinmc.workers.dev
 velamhere-img.hf.space
 broken-sunset-356a.veltrix620.workers.dev
+muzo-cdn-edge.mcdn-9f4k2x.workers.dev
+frosty-flower-ce98.muzom4andlossless.workers.dev

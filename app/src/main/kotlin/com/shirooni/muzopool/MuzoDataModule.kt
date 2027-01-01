@@ -46,7 +46,7 @@ class MuzoDataModule : SourceModule, ModuleFields {
     override val info = ModuleInfo(
         id = ID,
         name = "Muzo Pool (Personal)",
-        version = "1.0.0",
+        version = "1.0.1",
         description = "True lossless FLAC & AAC streaming via your personal Muzo Pool Worker with 4-mirror failover and zero-credit KV replay",
         apiVersion = MODULE_API_VERSION,
         sourceUrl = "https://github.com/ShiroOni30/mochy-muzo-pool",
