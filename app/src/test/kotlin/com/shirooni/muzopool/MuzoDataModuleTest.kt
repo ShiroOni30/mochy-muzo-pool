@@ -146,7 +146,7 @@ class MuzoDataModuleTest {
             assertFalse(req.headers.containsKey("X-API-Key"))
             assertFalse(req.headers.containsKey("Authorization"))
             when {
-                req.url == "$testBaseUrl/api/v1/stream?id=R-hYM3BqTbA" -> {
+                req.url.startsWith("$testBaseUrl/api/v1/stream?id=R-hYM3BqTbA") -> {
                     streamApiCalls++
                     HttpResponse(200, fullStreamJson.toByteArray())
                 }
@@ -246,7 +246,7 @@ class MuzoDataModuleTest {
         val host = FakeHost { req ->
             when {
                 req.url.startsWith("$testBaseUrl/mochy/search?q=") -> HttpResponse(200, mochySearchJson.toByteArray())
-                req.url == "$testBaseUrl/api/v1/stream?id=74qn0eJSjpA" -> {
+                req.url.startsWith("$testBaseUrl/api/v1/stream?id=74qn0eJSjpA") -> {
                     streamUrlSeen = req.url
                     HttpResponse(200, fullStreamJson.replace("R-hYM3BqTbA", "74qn0eJSjpA").toByteArray())
                 }
@@ -265,7 +265,8 @@ class MuzoDataModuleTest {
         )
         assertTrue(res is ResolveResult.Found)
         assertEquals("74qn0eJSjpA", (res as ResolveResult.Found).stream.matched.id)
-        assertEquals("$testBaseUrl/api/v1/stream?id=74qn0eJSjpA", streamUrlSeen)
+        assertTrue(streamUrlSeen.startsWith("$testBaseUrl/api/v1/stream?id=74qn0eJSjpA"))
+        assertTrue(streamUrlSeen.contains("&title=Eastside"))
     }
 
     @Test

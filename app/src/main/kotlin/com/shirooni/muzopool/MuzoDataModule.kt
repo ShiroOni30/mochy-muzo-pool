@@ -46,7 +46,7 @@ class MuzoDataModule : SourceModule, ModuleFields {
     override val info = ModuleInfo(
         id = ID,
         name = "Muzo Pool (Personal)",
-        version = "1.0.1",
+        version = "1.0.2",
         description = "True lossless FLAC & AAC streaming via your personal Muzo Pool Worker with 4-mirror failover and zero-credit KV replay",
         apiVersion = MODULE_API_VERSION,
         sourceUrl = "https://github.com/ShiroOni30/mochy-muzo-pool",
@@ -254,7 +254,9 @@ class MuzoDataModule : SourceModule, ModuleFields {
             val videoId = candidate.track.id
             report(DiagnosticStep("Stream", null, "Checking streams for $videoId…"))
 
-            when (val streamFetch = fetchStreamPayload(videoId, baseUrl)) {
+            val candidateTitle = candidate.track.title.ifBlank { track.title }
+            val candidateArtist = candidate.track.artist.ifBlank { track.artists.firstOrNull().orEmpty() }
+            when (val streamFetch = fetchStreamPayload(videoId, baseUrl, candidateTitle, candidateArtist)) {
                 is StreamFetch.Error -> {
                     lastReason = streamFetch.reason
                     if (streamFetch.fatal) {
@@ -426,7 +428,12 @@ class MuzoDataModule : SourceModule, ModuleFields {
         return out
     }
 
-    private fun fetchStreamPayload(videoId: String, baseUrl: String): StreamFetch {
+    private fun fetchStreamPayload(
+        videoId: String,
+        baseUrl: String,
+        title: String? = null,
+        artist: String? = null,
+    ): StreamFetch {
         val now = System.currentTimeMillis()
         val cached = streamCache[videoId]
         if (cached != null && now - cached.cachedAtMs < STREAM_TTL_MS && isPayloadFresh(cached.payload)) {
@@ -434,7 +441,16 @@ class MuzoDataModule : SourceModule, ModuleFields {
         }
 
         val url = if (YT_ID_REGEX.matches(videoId)) {
-            "$baseUrl/api/v1/stream?id=${URLEncoder.encode(videoId, "UTF-8")}"
+            val params = StringBuilder("id=").append(URLEncoder.encode(videoId, "UTF-8"))
+            val cleanTitle = title?.trim().orEmpty()
+            val cleanArtist = artist?.trim().orEmpty()
+            if (cleanTitle.isNotEmpty()) {
+                params.append("&title=").append(URLEncoder.encode(cleanTitle, "UTF-8"))
+            }
+            if (cleanArtist.isNotEmpty()) {
+                params.append("&artist=").append(URLEncoder.encode(cleanArtist, "UTF-8"))
+            }
+            "$baseUrl/api/v1/stream?$params"
         } else {
             "$baseUrl/mochy/stream/${URLEncoder.encode(videoId, "UTF-8")}"
         }
@@ -450,7 +466,14 @@ class MuzoDataModule : SourceModule, ModuleFields {
             return StreamFetch.Error("Worker Muzo pool exhausted (429)", fatal = true, queueIngest = false)
         }
         if (res.code == 404) {
-            return StreamFetch.Error("Track $videoId not in Muzo catalog yet", fatal = false, queueIngest = YT_ID_REGEX.matches(videoId))
+            val errMsg = runCatching {
+                json.parseToJsonElement(res.text).jsonObject.str("error")
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: "Track $videoId not in Muzo catalog yet"
+            return StreamFetch.Error(errMsg, fatal = false, queueIngest = YT_ID_REGEX.matches(videoId))
+        }
+        if (res.code >= 500) {
+            return StreamFetch.Error("Worker server error (${res.code})", fatal = false, queueIngest = false)
         }
         if (!res.ok) {
             return StreamFetch.Error("Worker returned ${res.code}", fatal = false, queueIngest = false)
